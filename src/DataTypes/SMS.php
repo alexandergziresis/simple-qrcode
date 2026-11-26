@@ -77,7 +77,7 @@ class SMS implements DataTypeInterface
         $sms = $this->prefix.$this->phoneNumber;
 
         if (isset($this->message)) {
-            $sms .= $this->separator.$this->message;
+            $sms .= $this->separator.rawurlencode($this->message);
         }
 
         return $sms;

@@ -79,16 +79,42 @@ class WiFi implements DataTypeInterface
             $wifi .= 'T:'.$this->encryption.$this->separator;
         }
         if (isset($this->ssid)) {
-            $wifi .= 'S:'.$this->ssid.$this->separator;
+            $wifi .= 'S:'.$this->escape($this->ssid).$this->separator;
         }
         if (isset($this->password)) {
-            $wifi .= 'P:'.$this->password.$this->separator;
+            $wifi .= 'P:'.$this->escape($this->password).$this->separator;
         }
         if (isset($this->hidden)) {
-            $wifi .= 'H:'.$this->hidden.$this->separator;
+            $wifi .= 'H:'.$this->formatHidden($this->hidden).$this->separator;
         }
 
         return $wifi;
+    }
+
+    /**
+     * Escapes the special characters of the WIFI: format (\ ; , : ").
+     *
+     * @param string $value
+     * @return string
+     */
+    protected function escape($value)
+    {
+        return addcslashes((string) $value, '\\;,:"');
+    }
+
+    /**
+     * Normalizes the hidden flag so booleans become "true" / "false".
+     *
+     * @param mixed $hidden
+     * @return string
+     */
+    protected function formatHidden($hidden)
+    {
+        if (is_bool($hidden)) {
+            return $hidden ? 'true' : 'false';
+        }
+
+        return (string) $hidden;
     }
 
     /**

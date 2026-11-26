@@ -67,4 +67,31 @@ class WiFiTest extends TestCase
 
         $this->assertEquals($properFormat, strval($this->wifi));
     }
+
+    public function test_it_escapes_special_characters_in_ssid_and_password()
+    {
+        $this->wifi->create([
+            0 => [
+                'ssid'       => 'my;net',
+                'encryption' => 'WPA',
+                'password'   => 'a;b,c:d\\e"f',
+            ],
+        ]);
+
+        $properFormat = 'WIFI:T:WPA;S:my\\;net;P:a\\;b\\,c\\:d\\\\e\\"f;';
+
+        $this->assertEquals($properFormat, strval($this->wifi));
+    }
+
+    public function test_it_formats_boolean_hidden_values()
+    {
+        $this->wifi->create([
+            0 => [
+                'ssid'   => 'foo',
+                'hidden' => true,
+            ],
+        ]);
+
+        $this->assertEquals('WIFI:S:foo;H:true;', strval($this->wifi));
+    }
 }

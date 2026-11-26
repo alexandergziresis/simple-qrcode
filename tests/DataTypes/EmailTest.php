@@ -46,6 +46,15 @@ class EmailTest extends TestCase
         $this->assertEquals($properFormat, strval($this->email));
     }
 
+    public function test_it_encodes_spaces_as_percent_20()
+    {
+        $this->email->create(['foo@bar.com', 'hola mundo', 'pago recibido']);
+
+        $properFormat = 'mailto:foo@bar.com?subject=hola%20mundo&body=pago%20recibido';
+
+        $this->assertEquals($properFormat, strval($this->email));
+    }
+
     public function test_it_throws_an_exception_when_an_invalid_email_is_given()
     {
         $this->expectException(InvalidArgumentException::class);

@@ -148,8 +148,13 @@ class ImageMerge
      */
     protected function createImage()
     {
+        $image = $this->sourceImage->getImageResource();
+
+        // Without this GD drops the alpha channel and transparent backgrounds become opaque.
+        imagesavealpha($image, true);
+
         ob_start();
-        imagepng($this->sourceImage->getImageResource());
+        imagepng($image);
 
         return ob_get_clean();
     }

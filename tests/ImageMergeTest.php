@@ -78,12 +78,36 @@ class ImageMergeTest extends TestCase
             536,
             354
         );
+        imagesavealpha($source, true);
         imagepng($source, $this->compareTestSaveLocation);
 
         $testImage = $this->testImage->merge(.2);
         file_put_contents($this->testImageSaveLocation, $testImage);
 
         $this->assertEquals(file_get_contents($this->compareTestSaveLocation), file_get_contents($this->testImageSaveLocation));
+    }
+
+    public function test_it_preserves_transparency_of_the_source_image()
+    {
+        $source = imagecreatetruecolor(100, 100);
+        imagesavealpha($source, true);
+        imagealphablending($source, false);
+        imagefill($source, 0, 0, imagecolorallocatealpha($source, 255, 0, 0, 127));
+        ob_start();
+        imagepng($source);
+        $sourcePng = ob_get_clean();
+
+        $merge = imagecreatetruecolor(10, 10);
+        ob_start();
+        imagepng($merge);
+        $mergePng = ob_get_clean();
+
+        $result = (new ImageMerge(new Image($sourcePng), new Image($mergePng)))->merge(.2);
+
+        $resultImage = imagecreatefromstring($result);
+        $corner = imagecolorsforindex($resultImage, imagecolorat($resultImage, 0, 0));
+
+        $this->assertEquals(127, $corner['alpha']);
     }
 
     public function test_it_throws_an_exception_when_percentage_is_greater_than_1()

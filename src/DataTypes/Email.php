@@ -68,7 +68,8 @@ class Email implements DataTypeInterface
                 'subject' => $this->subject,
                 'body'    => $this->body,
             ];
-            $email .= '?'.http_build_query($data);
+            // RFC 3986 encodes spaces as %20; "+" is shown literally by many mail clients.
+            $email .= '?'.http_build_query($data, '', '&', PHP_QUERY_RFC3986);
         }
 
         return $email;
