@@ -49,7 +49,7 @@ class WiFi implements DataTypeInterface
     /**
      * Generates the DataType Object and sets all of its properties.
      *
-     * @param array<int, mixed> $arguments
+     * @param  array<int, mixed>  $arguments
      */
     public function create(array $arguments): void
     {
@@ -58,8 +58,6 @@ class WiFi implements DataTypeInterface
 
     /**
      * Returns the correct QrCode format.
-     *
-     * @return string
      */
     public function __toString(): string
     {
@@ -68,8 +66,6 @@ class WiFi implements DataTypeInterface
 
     /**
      * Builds the WiFi string.
-     *
-     * @return string
      */
     protected function buildWifiString(): string
     {
@@ -94,7 +90,7 @@ class WiFi implements DataTypeInterface
     /**
      * Escapes the special characters of the WIFI: format (\ ; , : ").
      *
-     * @param string $value
+     * @param  string  $value
      * @return string
      */
     protected function escape($value)
@@ -105,7 +101,7 @@ class WiFi implements DataTypeInterface
     /**
      * Normalizes the hidden flag so booleans become "true" / "false".
      *
-     * @param mixed $hidden
+     * @param  mixed  $hidden
      * @return string
      */
     protected function formatHidden($hidden)
@@ -120,7 +116,7 @@ class WiFi implements DataTypeInterface
     /**
      * Sets the WiFi properties.
      *
-     * @param array<int, mixed> $arguments
+     * @param  array<int, mixed>  $arguments
      */
     protected function setProperties(array $arguments): void
     {

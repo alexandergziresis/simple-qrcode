@@ -15,7 +15,8 @@ class Image
     /**
      * Creates a new Image object.
      *
-     * @param string $image The binary contents of a PNG, JPEG, GIF or WebP image.
+     * @param  string  $image  The binary contents of a PNG, JPEG, GIF or WebP image.
+     *
      * @throws InvalidArgumentException When the string is not a valid image.
      */
     public function __construct(string $image)

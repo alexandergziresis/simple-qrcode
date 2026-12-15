@@ -35,7 +35,7 @@ class Geo implements DataTypeInterface
     /**
      * Generates the DataType Object and sets all of its properties.
      *
-     * @param array<int, mixed> $arguments
+     * @param  array<int, mixed>  $arguments
      */
     public function create(array $arguments): void
     {
@@ -45,8 +45,6 @@ class Geo implements DataTypeInterface
 
     /**
      * Returns the correct QrCode format.
-     *
-     * @return string
      */
     public function __toString(): string
     {

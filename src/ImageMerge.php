@@ -29,21 +29,21 @@ class ImageMerge
     /**
      * Creates a new ImageMerge object.
      *
-     * @param Image $sourceImage The image that will be merged over (the QrCode).
-     * @param Image $mergeImage The image placed in the center of $sourceImage.
+     * @param  Image  $sourceImage  The image that will be merged over (the QrCode).
+     * @param  Image  $mergeImage  The image placed in the center of $sourceImage.
      */
     public function __construct(
         protected readonly Image $sourceImage,
         protected readonly Image $mergeImage,
-    ) {
-    }
+    ) {}
 
     /**
      * Returns a QrCode that has been merged with another image.
      * This is usually used to imprint a logo into a QrCode.
      *
-     * @param float $percentage The width of the merged image relative to the QrCode, greater than 0 and up to 1.
+     * @param  float  $percentage  The width of the merged image relative to the QrCode, greater than 0 and up to 1.
      * @return string The PNG binary.
+     *
      * @throws InvalidArgumentException
      */
     public function merge(float $percentage): string

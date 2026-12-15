@@ -37,7 +37,7 @@ class Email implements DataTypeInterface
     /**
      * Generates the DataType Object and sets all of its properties.
      *
-     * @param array<int, mixed> $arguments
+     * @param  array<int, mixed>  $arguments
      */
     public function create(array $arguments): void
     {
@@ -46,8 +46,6 @@ class Email implements DataTypeInterface
 
     /**
      * Returns the correct QrCode format.
-     *
-     * @return string
      */
     public function __toString(): string
     {
@@ -66,7 +64,7 @@ class Email implements DataTypeInterface
         if (isset($this->subject) || isset($this->body)) {
             $data = [
                 'subject' => $this->subject,
-                'body'    => $this->body,
+                'body' => $this->body,
             ];
             // RFC 3986 encodes spaces as %20; "+" is shown literally by many mail clients.
             $email .= '?'.http_build_query($data, '', '&', PHP_QUERY_RFC3986);
@@ -78,7 +76,7 @@ class Email implements DataTypeInterface
     /**
      * Sets the objects properties.
      *
-     * @param array<int, mixed> $arguments
+     * @param  array<int, mixed>  $arguments
      */
     protected function setProperties(array $arguments): void
     {
@@ -95,8 +93,6 @@ class Email implements DataTypeInterface
 
     /**
      * Sets the email property.
-     *
-     * @param $email
      */
     protected function setEmail(string $email): void
     {
@@ -108,8 +104,7 @@ class Email implements DataTypeInterface
     /**
      * Ensures an email is valid.
      *
-     * @param string $email
-     *
+     * @param  string  $email
      * @return bool
      */
     protected function isValidEmail($email)

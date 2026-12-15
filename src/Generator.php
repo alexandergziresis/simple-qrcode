@@ -28,6 +28,7 @@ use BaconQrCode\Renderer\RendererStyle\GradientType;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use BadMethodCallException;
+use Illuminate\Support\HtmlString;
 use InvalidArgumentException;
 use SimpleSoftwareIO\QrCode\DataTypes\DataTypeInterface;
 
@@ -120,9 +121,10 @@ class Generator
     /**
      * Creates a new datatype object and then generates a QrCode.
      *
-     * @param string $method
-     * @param array<int, mixed> $arguments
-     * @return void|\Illuminate\Support\HtmlString|string
+     * @param  string  $method
+     * @param  array<int, mixed>  $arguments
+     * @return void|HtmlString|string
+     *
      * @throws BadMethodCallException
      */
     public function __call($method, array $arguments)
@@ -136,9 +138,8 @@ class Generator
     /**
      * Generates the QrCode.
      *
-     * @param string $text
-     * @param string|null $filename
-     * @return void|\Illuminate\Support\HtmlString|string
+     * @return void|HtmlString|string
+     *
      * @throws WriterException
      * @throws InvalidArgumentException
      */
@@ -157,8 +158,8 @@ class Generator
             return;
         }
 
-        if (class_exists(\Illuminate\Support\HtmlString::class)) {
-            return new \Illuminate\Support\HtmlString($qrCode);
+        if (class_exists(HtmlString::class)) {
+            return new HtmlString($qrCode);
         }
 
         return $qrCode;
@@ -168,10 +169,8 @@ class Generator
      * Merges an image over the QrCode.
      * Only applies to the png format.
      *
-     * @param string $filepath Relative to the Laravel base path unless $absolute is true.
-     * @param float $percentage
-     * @param bool $absolute
-     * @return Generator
+     * @param  string  $filepath  Relative to the Laravel base path unless $absolute is true.
+     *
      * @throws InvalidArgumentException When the file cannot be read.
      */
     public function merge(string $filepath, float $percentage = .2, bool $absolute = false): self
@@ -192,10 +191,6 @@ class Generator
     /**
      * Merges an image string with the center of the QrCode.
      * Only applies to the png format.
-     *
-     * @param string $content
-     * @param float $percentage
-     * @return Generator
      */
     public function mergeString(string $content, float $percentage = .2): self
     {
@@ -207,9 +202,6 @@ class Generator
 
     /**
      * Sets the size of the QrCode.
-     *
-     * @param int $pixels
-     * @return Generator
      */
     public function size(int $pixels): self
     {
@@ -221,8 +213,6 @@ class Generator
     /**
      * Sets the format of the QrCode.
      *
-     * @param string $format
-     * @return Generator
      * @throws InvalidArgumentException
      */
     public function format(string $format): self
@@ -238,12 +228,6 @@ class Generator
 
     /**
      * Sets the foreground color of the QrCode.
-     *
-     * @param int $red
-     * @param int $green
-     * @param int $blue
-     * @param null|int $alpha
-     * @return Generator
      */
     public function color(int $red, int $green, int $blue, ?int $alpha = null): self
     {
@@ -254,12 +238,6 @@ class Generator
 
     /**
      * Sets the background color of the QrCode.
-     *
-     * @param int $red
-     * @param int $green
-     * @param int $blue
-     * @param null|int $alpha
-     * @return Generator
      */
     public function backgroundColor(int $red, int $green, int $blue, ?int $alpha = null): self
     {
@@ -271,14 +249,6 @@ class Generator
     /**
      * Sets the eye color for the provided eye index.
      *
-     * @param int $eyeNumber
-     * @param int $innerRed
-     * @param int $innerGreen
-     * @param int $innerBlue
-     * @param int $outterRed
-     * @param int $outterGreen
-     * @param int $outterBlue
-     * @return Generator
      * @throws InvalidArgumentException
      */
     public function eyeColor(int $eyeNumber, int $innerRed, int $innerGreen, int $innerBlue, int $outterRed = 0, int $outterGreen = 0, int $outterBlue = 0): self
@@ -299,7 +269,6 @@ class Generator
      * Sets a foreground gradient.
      * Possible types are vertical, horizontal, diagonal, inverse_diagonal and radial.
      *
-     * @return Generator
      * @throws InvalidArgumentException
      */
     public function gradient(int $startRed, int $startGreen, int $startBlue, int $endRed, int $endGreen, int $endBlue, string $type): self
@@ -325,8 +294,6 @@ class Generator
     /**
      * Sets the eye style.
      *
-     * @param string $style
-     * @return Generator
      * @throws InvalidArgumentException
      */
     public function eye(string $style): self
@@ -343,9 +310,6 @@ class Generator
     /**
      * Sets the style of the blocks for the QrCode.
      *
-     * @param string $style
-     * @param float $size
-     * @return Generator
      * @throws InvalidArgumentException
      */
     public function style(string $style, float $size = 0.5): self
@@ -372,9 +336,6 @@ class Generator
      * ISO-8859-12, ISO-8859-13, ISO-8859-14, ISO-8859-15, ISO-8859-16,
      * SHIFT-JIS, WINDOWS-1250, WINDOWS-1251, WINDOWS-1252, WINDOWS-1256,
      * UTF-16BE, UTF-8, ASCII, GBK, EUC-KR.
-     *
-     * @param string $encoding
-     * @return Generator
      */
     public function encoding(string $encoding): self
     {
@@ -390,8 +351,6 @@ class Generator
      * Q: 25% loss.
      * H: 30% loss.
      *
-     * @param string $errorCorrection
-     * @return Generator
      * @throws InvalidArgumentException
      */
     public function errorCorrection(string $errorCorrection): self
@@ -412,8 +371,6 @@ class Generator
      * When an image is merged over the QrCode and no level was set explicitly,
      * H (30%) is used so the area covered by the image can still be recovered.
      * Otherwise null is returned and BaconQrCode falls back to L (7%).
-     *
-     * @return ErrorCorrectionLevel|null
      */
     public function getErrorCorrection(): ?ErrorCorrectionLevel
     {
@@ -430,9 +387,6 @@ class Generator
 
     /**
      * Sets the margin of the QrCode, in modules.
-     *
-     * @param int $margin
-     * @return Generator
      */
     public function margin(int $margin): self
     {
@@ -443,9 +397,6 @@ class Generator
 
     /**
      * Fetches the Writer.
-     *
-     * @param ImageRenderer $renderer
-     * @return Writer
      */
     public function getWriter(ImageRenderer $renderer): Writer
     {
@@ -454,8 +405,6 @@ class Generator
 
     /**
      * Fetches the Image Renderer.
-     *
-     * @return ImageRenderer
      */
     public function getRenderer(): ImageRenderer
     {
@@ -467,8 +416,6 @@ class Generator
 
     /**
      * Returns the Renderer Style.
-     *
-     * @return RendererStyle
      */
     public function getRendererStyle(): RendererStyle
     {
@@ -477,8 +424,6 @@ class Generator
 
     /**
      * Fetches the formatter.
-     *
-     * @return ImageBackEndInterface
      */
     public function getFormatter(): ImageBackEndInterface
     {
@@ -491,8 +436,6 @@ class Generator
 
     /**
      * Fetches the module.
-     *
-     * @return ModuleInterface
      */
     public function getModule(): ModuleInterface
     {
@@ -505,8 +448,6 @@ class Generator
 
     /**
      * Fetches the eye style.
-     *
-     * @return EyeInterface
      */
     public function getEye(): EyeInterface
     {
@@ -519,8 +460,6 @@ class Generator
 
     /**
      * Fetches the color fill.
-     *
-     * @return Fill
      */
     public function getFill(): Fill
     {
@@ -539,12 +478,6 @@ class Generator
 
     /**
      * Creates a RGB or Alpha channel color.
-     *
-     * @param int $red
-     * @param int $green
-     * @param int $blue
-     * @param null|int $alpha
-     * @return ColorInterface
      */
     public function createColor(int $red, int $green, int $blue, ?int $alpha = null): ColorInterface
     {
@@ -558,8 +491,6 @@ class Generator
     /**
      * Creates a new DataType class dynamically.
      *
-     * @param string $method
-     * @return DataTypeInterface
      * @throws BadMethodCallException
      */
     protected function createClass(string $method): DataTypeInterface
@@ -570,14 +501,11 @@ class Generator
             throw new BadMethodCallException("Method {$method} does not exist. It is not a valid QrCode data type.");
         }
 
-        return new $class();
+        return new $class;
     }
 
     /**
      * Formats the method name correctly.
-     *
-     * @param string $method
-     * @return string
      */
     protected function formatClass(string $method): string
     {

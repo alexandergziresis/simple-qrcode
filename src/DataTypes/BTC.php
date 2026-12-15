@@ -49,7 +49,7 @@ class BTC implements DataTypeInterface
     /**
      * Generates the DataType Object and sets all of its properties.
      *
-     * @param array<int, mixed> $arguments
+     * @param  array<int, mixed>  $arguments
      */
     public function create(array $arguments): void
     {
@@ -58,8 +58,6 @@ class BTC implements DataTypeInterface
 
     /**
      * Returns the correct QrCode format.
-     *
-     * @return string
      */
     public function __toString(): string
     {
@@ -69,7 +67,7 @@ class BTC implements DataTypeInterface
     /**
      * Sets the BitCoin arguments.
      *
-     * @param array<int, mixed> $arguments
+     * @param  array<int, mixed>  $arguments
      */
     protected function setProperties(array $arguments): void
     {
@@ -89,7 +87,7 @@ class BTC implements DataTypeInterface
     /**
      * Sets the optional BitCoin options.
      *
-     * @param array<string, mixed> $options
+     * @param  array<string, mixed>  $options
      */
     protected function setOptions(array $options): void
     {
@@ -108,16 +106,14 @@ class BTC implements DataTypeInterface
 
     /**
      * Builds a BitCoin string.
-     *
-     * @return string
      */
     protected function buildBitCoinString(): string
     {
         $query = http_build_query([
-            'amount'    => $this->amount,
-            'label'     => $this->label,
-            'message'  => $this->message,
-            'r'         => $this->returnAddress,
+            'amount' => $this->amount,
+            'label' => $this->label,
+            'message' => $this->message,
+            'r' => $this->returnAddress,
         ]);
 
         $btc = $this->prefix.$this->address.'?'.$query;

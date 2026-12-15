@@ -11,6 +11,7 @@ use BaconQrCode\Renderer\Module\RoundnessModule;
 use BaconQrCode\Renderer\Module\SquareModule;
 use BaconQrCode\Renderer\RendererStyle\Gradient;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use Illuminate\Support\HtmlString;
 use PHPUnit\Framework\TestCase;
 use SimpleSoftwareIO\QrCode\Generator;
 
@@ -270,7 +271,7 @@ class GeneratorTest extends TestCase
 
     public function test_generator_can_return_illuminate_support_htmlstring()
     {
-        $this->getMockBuilder(\Illuminate\Support\HtmlString::class)->getMock();
-        $this->assertInstanceOf(\Illuminate\Support\HtmlString::class, (new Generator)->generate('fooBar'));
+        $this->getMockBuilder(HtmlString::class)->getMock();
+        $this->assertInstanceOf(HtmlString::class, (new Generator)->generate('fooBar'));
     }
 }

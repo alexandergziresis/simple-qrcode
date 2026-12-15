@@ -7,9 +7,9 @@ class WiFiTest extends TestCase
 {
     private WiFi $wifi;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
-        $this->wifi = new WiFi();
+        $this->wifi = new WiFi;
     }
 
     public function test_it_generates_a_proper_format_with_just_the_ssid()
@@ -29,7 +29,7 @@ class WiFiTest extends TestCase
     {
         $this->wifi->create([
             0 => [
-                'ssid'   => 'foo',
+                'ssid' => 'foo',
                 'hidden' => 'true',
             ],
         ]);
@@ -43,9 +43,9 @@ class WiFiTest extends TestCase
     {
         $this->wifi->create([
             0 => [
-                'ssid'       => 'foo',
+                'ssid' => 'foo',
                 'encryption' => 'WPA',
-                'password'   => 'bar',
+                'password' => 'bar',
             ],
         ]);
 
@@ -58,10 +58,10 @@ class WiFiTest extends TestCase
     {
         $this->wifi->create([
             0 => [
-                'ssid'       => 'foo',
+                'ssid' => 'foo',
                 'encryption' => 'WPA',
-                'password'   => 'bar',
-                'hidden'     => 'true',
+                'password' => 'bar',
+                'hidden' => 'true',
             ],
         ]);
 
@@ -74,9 +74,9 @@ class WiFiTest extends TestCase
     {
         $this->wifi->create([
             0 => [
-                'ssid'       => 'my;net',
+                'ssid' => 'my;net',
                 'encryption' => 'WPA',
-                'password'   => 'a;b,c:d\\e"f',
+                'password' => 'a;b,c:d\\e"f',
             ],
         ]);
 
@@ -89,7 +89,7 @@ class WiFiTest extends TestCase
     {
         $this->wifi->create([
             0 => [
-                'ssid'   => 'foo',
+                'ssid' => 'foo',
                 'hidden' => true,
             ],
         ]);

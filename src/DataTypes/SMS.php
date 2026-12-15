@@ -35,7 +35,7 @@ class SMS implements DataTypeInterface
     /**
      * Generates the DataType Object and sets all of its properties.
      *
-     * @param array<int, mixed> $arguments
+     * @param  array<int, mixed>  $arguments
      */
     public function create(array $arguments): void
     {
@@ -44,8 +44,6 @@ class SMS implements DataTypeInterface
 
     /**
      * Returns the correct QrCode format.
-     *
-     * @return string
      */
     public function __toString(): string
     {
@@ -55,7 +53,7 @@ class SMS implements DataTypeInterface
     /**
      * Sets the phone number and message for a sms message.
      *
-     * @param array<int, mixed> $arguments
+     * @param  array<int, mixed>  $arguments
      */
     protected function setProperties(array $arguments): void
     {
@@ -69,8 +67,6 @@ class SMS implements DataTypeInterface
 
     /**
      * Builds a SMS string.
-     *
-     * @return string
      */
     protected function buildSMSString(): string
     {

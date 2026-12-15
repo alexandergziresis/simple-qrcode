@@ -12,7 +12,7 @@ class QrCodeServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(Generator::class, fn () => new Generator());
+        $this->app->bind(Generator::class, fn () => new Generator);
         $this->app->alias(Generator::class, 'qrcode');
     }
 
