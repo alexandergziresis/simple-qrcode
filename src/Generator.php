@@ -48,11 +48,13 @@ class Generator
     protected $pixels = 100;
 
     /**
-     * Holds the margin size of the QrCode.
+     * Holds the margin size of the QrCode, in modules.
+     * ISO/IEC 18004 requires a quiet zone of 4 modules; without it
+     * many scanners fail when the code is printed on a colored surface.
      *
      * @var int
      */
-    protected $margin = 0;
+    protected $margin = 4;
 
     /**
      * Holds the selected error correction.
@@ -168,7 +170,7 @@ class Generator
      */
     public function generate(string $text, ?string $filename = null)
     {
-        $qrCode = $this->getWriter($this->getRenderer())->writeString($text, $this->encoding, $this->errorCorrection);
+        $qrCode = $this->getWriter($this->getRenderer())->writeString($text, $this->encoding, $this->getErrorCorrection());
 
         if ($this->imageMerge !== null && $this->format === 'png') {
             $merger = new ImageMerge(new Image($qrCode), new Image($this->imageMerge));
@@ -402,6 +404,27 @@ class Generator
         $this->errorCorrection = ErrorCorrectionLevel::$errorCorrection();
 
         return $this;
+    }
+
+    /**
+     * Returns the error correction level that will be used.
+     * When an image is merged over the QrCode and no level was set explicitly,
+     * H (30%) is used so the area covered by the image can still be recovered.
+     * Otherwise null is returned and BaconQrCode falls back to L (7%).
+     *
+     * @return ErrorCorrectionLevel|null
+     */
+    public function getErrorCorrection(): ?ErrorCorrectionLevel
+    {
+        if ($this->errorCorrection !== null) {
+            return $this->errorCorrection;
+        }
+
+        if ($this->imageMerge !== null) {
+            return ErrorCorrectionLevel::H();
+        }
+
+        return null;
     }
 
     /**
