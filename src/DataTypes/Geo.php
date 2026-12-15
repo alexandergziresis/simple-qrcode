@@ -21,23 +21,23 @@ class Geo implements DataTypeInterface
     /**
      * The latitude.
      *
-     * @var
+     * @var string|int|float|null
      */
     protected $latitude;
 
     /**
      * The longitude.
      *
-     * @var
+     * @var string|int|float|null
      */
     protected $longitude;
 
     /**
      * Generates the DataType Object and sets all of its properties.
      *
-     * @param $arguments
+     * @param array<int, mixed> $arguments
      */
-    public function create(array $arguments)
+    public function create(array $arguments): void
     {
         $this->latitude = $arguments[0];
         $this->longitude = $arguments[1];
@@ -48,7 +48,7 @@ class Geo implements DataTypeInterface
      *
      * @return string
      */
-    public function __toString()
+    public function __toString(): string
     {
         return $this->prefix.$this->latitude.$this->separator.$this->longitude;
     }

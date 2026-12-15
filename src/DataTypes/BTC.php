@@ -14,44 +14,44 @@ class BTC implements DataTypeInterface
     /**
      * The BitCoin address.
      *
-     * @var string
+     * @var string|null
      */
     protected $address;
 
     /**
      * The amount to send.
      *
-     * @var int
+     * @var int|float|string|null
      */
     protected $amount;
 
     /**
      * The BitCoin transaction label.
      *
-     * @var string
+     * @var string|null
      */
     protected $label;
 
     /**
      * The BitCoin message to send.
      *
-     * @var string
+     * @var string|null
      */
     protected $message;
 
     /**
      * The BitCoin return URL.
      *
-     * @var string
+     * @var string|null
      */
     protected $returnAddress;
 
     /**
      * Generates the DataType Object and sets all of its properties.
      *
-     * @param $arguments
+     * @param array<int, mixed> $arguments
      */
-    public function create(array $arguments)
+    public function create(array $arguments): void
     {
         $this->setProperties($arguments);
     }
@@ -61,7 +61,7 @@ class BTC implements DataTypeInterface
      *
      * @return string
      */
-    public function __toString()
+    public function __toString(): string
     {
         return $this->buildBitCoinString();
     }
@@ -69,9 +69,9 @@ class BTC implements DataTypeInterface
     /**
      * Sets the BitCoin arguments.
      *
-     * @param array $arguments
+     * @param array<int, mixed> $arguments
      */
-    protected function setProperties(array $arguments)
+    protected function setProperties(array $arguments): void
     {
         if (isset($arguments[0])) {
             $this->address = $arguments[0];
@@ -89,9 +89,9 @@ class BTC implements DataTypeInterface
     /**
      * Sets the optional BitCoin options.
      *
-     * @param array $options
+     * @param array<string, mixed> $options
      */
-    protected function setOptions(array $options)
+    protected function setOptions(array $options): void
     {
         if (isset($options['label'])) {
             $this->label = $options['label'];
@@ -111,7 +111,7 @@ class BTC implements DataTypeInterface
      *
      * @return string
      */
-    protected function buildBitCoinString()
+    protected function buildBitCoinString(): string
     {
         $query = http_build_query([
             'amount'    => $this->amount,

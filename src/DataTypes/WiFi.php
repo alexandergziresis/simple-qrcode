@@ -21,37 +21,37 @@ class WiFi implements DataTypeInterface
     /**
      * The encryption of the network.  WEP or WPA.
      *
-     * @var string
+     * @var string|null
      */
     protected $encryption;
 
     /**
      * The SSID of the WiFi network.
      *
-     * @var string
+     * @var string|null
      */
     protected $ssid;
 
     /**
      * The password of the network.
      *
-     * @var string
+     * @var string|null
      */
     protected $password;
 
     /**
      * Whether the network is a hidden SSID or not.
      *
-     * @var bool
+     * @var bool|string|null
      */
     protected $hidden;
 
     /**
      * Generates the DataType Object and sets all of its properties.
      *
-     * @param $arguments
+     * @param array<int, mixed> $arguments
      */
-    public function create(array $arguments)
+    public function create(array $arguments): void
     {
         $this->setProperties($arguments);
     }
@@ -61,7 +61,7 @@ class WiFi implements DataTypeInterface
      *
      * @return string
      */
-    public function __toString()
+    public function __toString(): string
     {
         return $this->buildWifiString();
     }
@@ -71,7 +71,7 @@ class WiFi implements DataTypeInterface
      *
      * @return string
      */
-    protected function buildWifiString()
+    protected function buildWifiString(): string
     {
         $wifi = $this->prefix;
 
@@ -120,9 +120,9 @@ class WiFi implements DataTypeInterface
     /**
      * Sets the WiFi properties.
      *
-     * @param $arguments
+     * @param array<int, mixed> $arguments
      */
-    protected function setProperties(array $arguments)
+    protected function setProperties(array $arguments): void
     {
         $arguments = $arguments[0];
         if (isset($arguments['encryption'])) {

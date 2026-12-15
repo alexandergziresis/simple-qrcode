@@ -6,6 +6,9 @@ interface DataTypeInterface
 {
     /**
      * Generates the DataType Object and sets all of its properties.
+     *
+     * @param array<int, mixed> $arguments
+     * @return void
      */
     public function create(array $arguments);
 
@@ -14,5 +17,5 @@ interface DataTypeInterface
      *
      * @return string
      */
-    public function __toString();
+    public function __toString(): string;
 }

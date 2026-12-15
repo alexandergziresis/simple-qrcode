@@ -16,30 +16,30 @@ class Email implements DataTypeInterface
     /**
      * The email address.
      *
-     * @var string
+     * @var string|null
      */
     protected $email;
 
     /**
      * The subject of the email.
      *
-     * @var string
+     * @var string|null
      */
     protected $subject;
 
     /**
      * The body of an email.
      *
-     * @var string
+     * @var string|null
      */
     protected $body;
 
     /**
      * Generates the DataType Object and sets all of its properties.
      *
-     * @param $arguments
+     * @param array<int, mixed> $arguments
      */
-    public function create(array $arguments)
+    public function create(array $arguments): void
     {
         $this->setProperties($arguments);
     }
@@ -49,7 +49,7 @@ class Email implements DataTypeInterface
      *
      * @return string
      */
-    public function __toString()
+    public function __toString(): string
     {
         return $this->buildEmailString();
     }
@@ -59,7 +59,7 @@ class Email implements DataTypeInterface
      *
      * @return string
      */
-    protected function buildEmailString()
+    protected function buildEmailString(): string
     {
         $email = $this->prefix.$this->email;
 
@@ -78,9 +78,9 @@ class Email implements DataTypeInterface
     /**
      * Sets the objects properties.
      *
-     * @param $arguments
+     * @param array<int, mixed> $arguments
      */
-    protected function setProperties(array $arguments)
+    protected function setProperties(array $arguments): void
     {
         if (isset($arguments[0])) {
             $this->setEmail($arguments[0]);
@@ -98,7 +98,7 @@ class Email implements DataTypeInterface
      *
      * @param $email
      */
-    protected function setEmail($email)
+    protected function setEmail(string $email): void
     {
         if ($this->isValidEmail($email)) {
             $this->email = $email;

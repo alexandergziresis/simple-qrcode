@@ -21,7 +21,10 @@
     },
     "require-dev": {
         "mockery/mockery": "^1.6",
-        "phpunit/phpunit": "^11.0"
+        "phpunit/phpunit": "^11.0",
+        "phpstan/phpstan": "^2.4",
+        "laravel/pint": "^1.32",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0"
     },
     "suggest": {
         "ext-imagick": "Allows the generation of PNG QrCodes.",
@@ -33,7 +36,10 @@
         }
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress --memory-limit=512M",
+        "lint": "pint --test",
+        "format": "pint"
     },
     "extra": {
         "laravel": {

@@ -2,61 +2,61 @@
 
 namespace SimpleSoftwareIO\QrCode;
 
+use GdImage;
+use InvalidArgumentException;
+
 class Image
 {
     /**
-     * Holds the image resource.
-     *
-     * @var resource
+     * Holds the GD image.
      */
-    protected $image;
+    protected GdImage $image;
 
     /**
      * Creates a new Image object.
      *
-     * @param $image string An image string
+     * @param string $image The binary contents of a PNG, JPEG, GIF or WebP image.
+     * @throws InvalidArgumentException When the string is not a valid image.
      */
-    public function __construct($image)
+    public function __construct(string $image)
     {
-        $this->image = imagecreatefromstring($image);
+        $gdImage = @imagecreatefromstring($image);
+
+        if ($gdImage === false) {
+            throw new InvalidArgumentException('Unable to create an image from the given data. Make sure it is a valid PNG, JPEG, GIF or WebP image.');
+        }
+
+        $this->image = $gdImage;
     }
 
-    /*
-     * Returns the width of an image
-     *
-     * @return int
-    */
-    public function getWidth()
+    /**
+     * Returns the width of the image.
+     */
+    public function getWidth(): int
     {
         return imagesx($this->image);
     }
 
-    /*
-     * Returns the height of an image
-     *
-     * @return int
+    /**
+     * Returns the height of the image.
      */
-    public function getHeight()
+    public function getHeight(): int
     {
         return imagesy($this->image);
     }
 
     /**
-     * Returns the image string.
-     *
-     * @return string
+     * Returns the GD image.
      */
-    public function getImageResource()
+    public function getImageResource(): GdImage
     {
         return $this->image;
     }
 
     /**
-     * Sets the image string.
-     *
-     * @param resource $image
+     * Sets the GD image.
      */
-    public function setImageResource($image)
+    public function setImageResource(GdImage $image): void
     {
         $this->image = $image;
     }

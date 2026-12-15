@@ -34,27 +34,21 @@ use SimpleSoftwareIO\QrCode\DataTypes\DataTypeInterface;
 class Generator
 {
     /**
-     * Holds the selected formatter.
-     *
-     * @var string
+     * Holds the selected formatter: svg, eps or png.
      */
-    protected $format = 'svg';
+    protected string $format = 'svg';
 
     /**
      * Holds the size of the QrCode in pixels.
-     *
-     * @var int
      */
-    protected $pixels = 100;
+    protected int $pixels = 100;
 
     /**
      * Holds the margin size of the QrCode, in modules.
      * ISO/IEC 18004 requires a quiet zone of 4 modules; without it
      * many scanners fail when the code is printed on a colored surface.
-     *
-     * @var int
      */
-    protected $margin = 4;
+    protected int $margin = 4;
 
     /**
      * Holds the selected error correction.
@@ -62,10 +56,8 @@ class Generator
      * M: 15% loss.
      * Q: 25% loss.
      * H: 30% loss.
-     *
-     * @var string|null
      */
-    protected $errorCorrection = null;
+    protected ?ErrorCorrectionLevel $errorCorrection = null;
 
     /**
      * Holds the selected encoder.  Possible values are
@@ -74,82 +66,64 @@ class Generator
      * ISO-8859-12, ISO-8859-13, ISO-8859-14, ISO-8859-15, ISO-8859-16,
      * SHIFT-JIS, WINDOWS-1250, WINDOWS-1251, WINDOWS-1252, WINDOWS-1256,
      * UTF-16BE, UTF-8, ASCII, GBK, EUC-KR.
-     *
-     * @var string
      */
-    protected $encoding = Encoder::DEFAULT_BYTE_MODE_ECODING;
+    protected string $encoding = Encoder::DEFAULT_BYTE_MODE_ECODING;
 
     /**
-     * The style of the blocks within the QrCode.
-     * Possible values are square, dot, and round.
-     *
-     * @var string
+     * The style of the blocks within the QrCode: square, dot or round.
      */
-    protected $style = 'square';
+    protected string $style = 'square';
 
     /**
      * The size of the selected style between 0 and 1.
      * This only applies to dot and round.
-     *
-     * @var float|null
      */
-    protected $styleSize = null;
+    protected ?float $styleSize = null;
 
     /**
-     * The style to apply to the eye.
-     * Possible values are circle and square.
-     *
-     * @var string|null
+     * The style to apply to the eye: square or circle.
      */
-    protected $eyeStyle = null;
+    protected ?string $eyeStyle = null;
 
     /**
      * The foreground color of the QrCode.
-     *
-     * @var ColorInterface|null
      */
-    protected $color = null;
+    protected ?ColorInterface $color = null;
 
     /**
      * The background color of the QrCode.
-     *
-     * @var ColorInterface|null
      */
-    protected $backgroundColor = null;
+    protected ?ColorInterface $backgroundColor = null;
 
     /**
      * An array that holds EyeFills of the color of the eyes.
      *
-     * @var array
+     * @var array<int, EyeFill>
      */
-    protected $eyeColors = [];
+    protected array $eyeColors = [];
 
     /**
      * The gradient to apply to the QrCode.
-     *
-     * @var Gradient
      */
-    protected $gradient;
+    protected ?Gradient $gradient = null;
 
     /**
      * Holds an image string that will be merged with the QrCode.
-     *
-     * @var null|string
      */
-    protected $imageMerge = null;
+    protected ?string $imageMerge = null;
 
     /**
      * The percentage that a merged image should take over the source image.
-     *
-     * @var float
      */
-    protected $imagePercentage = .2;
+    protected float $imagePercentage = .2;
 
     /**
      * Creates a new datatype object and then generates a QrCode.
      *
-     * @param $method
-     * @param array $arguments
+     * @param string $method
+     * @param array<int, mixed> $arguments
+     * @return void|\Illuminate\Support\HtmlString|string
+     * @throws BadMethodCallException
      */
     public function __call($method, array $arguments)
     {
@@ -192,28 +166,34 @@ class Generator
 
     /**
      * Merges an image over the QrCode.
+     * Only applies to the png format.
      *
-     * @param string $filepath
+     * @param string $filepath Relative to the Laravel base path unless $absolute is true.
      * @param float $percentage
-     * @param SimpleSoftwareIO\QrCode\boolean|bool $absolute
+     * @param bool $absolute
      * @return Generator
+     * @throws InvalidArgumentException When the file cannot be read.
      */
     public function merge(string $filepath, float $percentage = .2, bool $absolute = false): self
     {
         if (function_exists('base_path') && ! $absolute) {
-            $filepath = base_path().$filepath;
+            $filepath = base_path().'/'.ltrim($filepath, '/\\');
         }
 
-        $this->imageMerge = file_get_contents($filepath);
-        $this->imagePercentage = $percentage;
+        $content = is_file($filepath) && is_readable($filepath) ? file_get_contents($filepath) : false;
 
-        return $this;
+        if ($content === false) {
+            throw new InvalidArgumentException("Unable to read the image to merge: {$filepath}");
+        }
+
+        return $this->mergeString($content, $percentage);
     }
 
     /**
      * Merges an image string with the center of the QrCode.
+     * Only applies to the png format.
      *
-     * @param string  $content
+     * @param string $content
      * @param float $percentage
      * @return Generator
      */
@@ -247,7 +227,7 @@ class Generator
      */
     public function format(string $format): self
     {
-        if (! in_array($format, ['svg', 'eps', 'png'])) {
+        if (! in_array($format, ['svg', 'eps', 'png'], true)) {
             throw new InvalidArgumentException("\$format must be svg, eps, or png. {$format} is not a valid.");
         }
 
@@ -315,13 +295,28 @@ class Generator
         return $this;
     }
 
-    public function gradient($startRed, $startGreen, $startBlue, $endRed, $endGreen, $endBlue, string $type): self
+    /**
+     * Sets a foreground gradient.
+     * Possible types are vertical, horizontal, diagonal, inverse_diagonal and radial.
+     *
+     * @return Generator
+     * @throws InvalidArgumentException
+     */
+    public function gradient(int $startRed, int $startGreen, int $startBlue, int $endRed, int $endGreen, int $endBlue, string $type): self
     {
-        $type = strtoupper($type);
+        $gradientType = match (strtoupper($type)) {
+            'VERTICAL' => GradientType::VERTICAL(),
+            'HORIZONTAL' => GradientType::HORIZONTAL(),
+            'DIAGONAL' => GradientType::DIAGONAL(),
+            'INVERSE_DIAGONAL' => GradientType::INVERSE_DIAGONAL(),
+            'RADIAL' => GradientType::RADIAL(),
+            default => throw new InvalidArgumentException("\$type must be vertical, horizontal, diagonal, inverse_diagonal, or radial. {$type} is not valid."),
+        };
+
         $this->gradient = new Gradient(
             $this->createColor($startRed, $startGreen, $startBlue),
             $this->createColor($endRed, $endGreen, $endBlue),
-            GradientType::$type()
+            $gradientType
         );
 
         return $this;
@@ -336,7 +331,7 @@ class Generator
      */
     public function eye(string $style): self
     {
-        if (! in_array($style, ['square', 'circle'])) {
+        if (! in_array($style, ['square', 'circle'], true)) {
             throw new InvalidArgumentException("\$style must be square or circle. {$style} is not a valid eye style.");
         }
 
@@ -355,7 +350,7 @@ class Generator
      */
     public function style(string $style, float $size = 0.5): self
     {
-        if (! in_array($style, ['square', 'dot', 'round'])) {
+        if (! in_array($style, ['square', 'dot', 'round'], true)) {
             throw new InvalidArgumentException("\$style must be square, dot, or round. {$style} is not a valid.");
         }
 
@@ -397,11 +392,17 @@ class Generator
      *
      * @param string $errorCorrection
      * @return Generator
+     * @throws InvalidArgumentException
      */
     public function errorCorrection(string $errorCorrection): self
     {
-        $errorCorrection = strtoupper($errorCorrection);
-        $this->errorCorrection = ErrorCorrectionLevel::$errorCorrection();
+        $this->errorCorrection = match (strtoupper($errorCorrection)) {
+            'L' => ErrorCorrectionLevel::L(),
+            'M' => ErrorCorrectionLevel::M(),
+            'Q' => ErrorCorrectionLevel::Q(),
+            'H' => ErrorCorrectionLevel::H(),
+            default => throw new InvalidArgumentException("\$errorCorrection must be L, M, Q, or H. {$errorCorrection} is not valid."),
+        };
 
         return $this;
     }
@@ -428,7 +429,7 @@ class Generator
     }
 
     /**
-     * Sets the margin of the QrCode.
+     * Sets the margin of the QrCode, in modules.
      *
      * @param int $margin
      * @return Generator
@@ -458,12 +459,10 @@ class Generator
      */
     public function getRenderer(): ImageRenderer
     {
-        $renderer = new ImageRenderer(
+        return new ImageRenderer(
             $this->getRendererStyle(),
             $this->getFormatter()
         );
-
-        return $renderer;
     }
 
     /**
@@ -483,15 +482,11 @@ class Generator
      */
     public function getFormatter(): ImageBackEndInterface
     {
-        if ($this->format === 'png') {
-            return new ImagickImageBackEnd('png');
-        }
-
-        if ($this->format === 'eps') {
-            return new EpsImageBackEnd;
-        }
-
-        return new SvgImageBackEnd;
+        return match ($this->format) {
+            'png' => new ImagickImageBackEnd('png'),
+            'eps' => new EpsImageBackEnd,
+            default => new SvgImageBackEnd,
+        };
     }
 
     /**
@@ -501,15 +496,11 @@ class Generator
      */
     public function getModule(): ModuleInterface
     {
-        if ($this->style === 'dot') {
-            return new DotsModule($this->styleSize);
-        }
-
-        if ($this->style === 'round') {
-            return new RoundnessModule($this->styleSize);
-        }
-
-        return SquareModule::instance();
+        return match ($this->style) {
+            'dot' => new DotsModule($this->styleSize),
+            'round' => new RoundnessModule($this->styleSize),
+            default => SquareModule::instance(),
+        };
     }
 
     /**
@@ -519,15 +510,11 @@ class Generator
      */
     public function getEye(): EyeInterface
     {
-        if ($this->eyeStyle === 'square') {
-            return SquareEye::instance();
-        }
-
-        if ($this->eyeStyle === 'circle') {
-            return SimpleCircleEye::instance();
-        }
-
-        return new ModuleEye($this->getModule());
+        return match ($this->eyeStyle) {
+            'square' => SquareEye::instance(),
+            'circle' => SimpleCircleEye::instance(),
+            default => new ModuleEye($this->getModule()),
+        };
     }
 
     /**
@@ -552,6 +539,7 @@ class Generator
 
     /**
      * Creates a RGB or Alpha channel color.
+     *
      * @param int $red
      * @param int $green
      * @param int $blue
@@ -572,13 +560,14 @@ class Generator
      *
      * @param string $method
      * @return DataTypeInterface
+     * @throws BadMethodCallException
      */
     protected function createClass(string $method): DataTypeInterface
     {
         $class = $this->formatClass($method);
 
-        if (! class_exists($class)) {
-            throw new BadMethodCallException();
+        if (! class_exists($class) || ! is_subclass_of($class, DataTypeInterface::class)) {
+            throw new BadMethodCallException("Method {$method} does not exist. It is not a valid QrCode data type.");
         }
 
         return new $class();
@@ -587,15 +576,11 @@ class Generator
     /**
      * Formats the method name correctly.
      *
-     * @param $method
+     * @param string $method
      * @return string
      */
     protected function formatClass(string $method): string
     {
-        $method = ucfirst($method);
-
-        $class = "SimpleSoftwareIO\QrCode\DataTypes\\".$method;
-
-        return $class;
+        return 'SimpleSoftwareIO\\QrCode\\DataTypes\\'.ucfirst($method);
     }
 }

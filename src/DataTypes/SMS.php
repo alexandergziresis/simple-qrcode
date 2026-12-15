@@ -21,23 +21,23 @@ class SMS implements DataTypeInterface
     /**
      * The phone number.
      *
-     * @var string
+     * @var string|null
      */
     protected $phoneNumber;
 
     /**
      * The SMS message.
      *
-     * @var string
+     * @var string|null
      */
     protected $message;
 
     /**
      * Generates the DataType Object and sets all of its properties.
      *
-     * @param $arguments
+     * @param array<int, mixed> $arguments
      */
-    public function create(array $arguments)
+    public function create(array $arguments): void
     {
         $this->setProperties($arguments);
     }
@@ -47,7 +47,7 @@ class SMS implements DataTypeInterface
      *
      * @return string
      */
-    public function __toString()
+    public function __toString(): string
     {
         return $this->buildSMSString();
     }
@@ -55,9 +55,9 @@ class SMS implements DataTypeInterface
     /**
      * Sets the phone number and message for a sms message.
      *
-     * @param array $arguments
+     * @param array<int, mixed> $arguments
      */
-    protected function setProperties(array $arguments)
+    protected function setProperties(array $arguments): void
     {
         if (isset($arguments[0])) {
             $this->phoneNumber = $arguments[0];
@@ -72,7 +72,7 @@ class SMS implements DataTypeInterface
      *
      * @return string
      */
-    protected function buildSMSString()
+    protected function buildSMSString(): string
     {
         $sms = $this->prefix.$this->phoneNumber;
 

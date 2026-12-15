@@ -79,4 +79,11 @@ class ImageTest extends TestCase
 
         $this->assertEquals($correctWidth, $testWidth);
     }
+
+    public function test_it_throws_an_exception_for_invalid_image_data()
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Image('not an image');
+    }
 }

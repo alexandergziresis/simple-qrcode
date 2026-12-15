@@ -7,121 +7,58 @@ use InvalidArgumentException;
 class ImageMerge
 {
     /**
-     * Holds the QrCode image.
-     *
-     * @var Image
+     * The width of the merge image after it is merged.
      */
-    protected $sourceImage;
-
-    /**
-     * Holds the merging image.
-     *
-     * @var Image
-     */
-    protected $mergeImage;
-
-    /**
-     * The height of the source image.
-     *
-     * @var int
-     */
-    protected $sourceImageHeight;
-
-    /**
-     * The width of the source image.
-     *
-     * @var int
-     */
-    protected $sourceImageWidth;
-
-    /**
-     * The height of the merge image.
-     *
-     * @var int
-     */
-    protected $mergeImageHeight;
-
-    /**
-     * The width of the merge image.
-     *
-     * @var int
-     */
-    protected $mergeImageWidth;
-
-    /**
-     * Holds the radio of the merging image.
-     *
-     * @var float
-     */
-    protected $mergeRatio;
+    protected int $postMergeImageWidth;
 
     /**
      * The height of the merge image after it is merged.
-     *
-     * @var int
      */
-    protected $postMergeImageHeight;
+    protected int $postMergeImageHeight;
 
     /**
-     * The width of the merge image after it is merged.
-     *
-     * @var int
+     * The horizontal position of the merge image on top of the source image.
      */
-    protected $postMergeImageWidth;
+    protected int $centerX;
 
     /**
-     * The position that the merge image is placed on top of the source image.
-     *
-     * @var int
+     * The vertical position of the merge image on top of the source image.
      */
-    protected $centerY;
-
-    /**
-     * The position that the merge image is placed on top of the source image.
-     *
-     * @var int
-     */
-    protected $centerX;
+    protected int $centerY;
 
     /**
      * Creates a new ImageMerge object.
      *
-     * @param $sourceImage Image The image that will be merged over.
-     * @param $mergeImage Image The image that will be used to merge with $sourceImage
+     * @param Image $sourceImage The image that will be merged over (the QrCode).
+     * @param Image $mergeImage The image placed in the center of $sourceImage.
      */
-    public function __construct(Image $sourceImage, Image $mergeImage)
-    {
-        $this->sourceImage = $sourceImage;
-        $this->mergeImage = $mergeImage;
+    public function __construct(
+        protected readonly Image $sourceImage,
+        protected readonly Image $mergeImage,
+    ) {
     }
 
     /**
-     * Returns an QrCode that has been merge with another image.
-     * This is usually used with logos to imprint a logo into a QrCode.
+     * Returns a QrCode that has been merged with another image.
+     * This is usually used to imprint a logo into a QrCode.
      *
-     * @param $percentage float The percentage of size relative to the entire QR of the merged image
-     *
-     * @return string
+     * @param float $percentage The width of the merged image relative to the QrCode, greater than 0 and up to 1.
+     * @return string The PNG binary.
+     * @throws InvalidArgumentException
      */
-    public function merge($percentage)
+    public function merge(float $percentage): string
     {
         $this->setProperties($percentage);
 
-        $img = imagecreatetruecolor($this->sourceImage->getWidth(), $this->sourceImage->getHeight());
+        $sourceWidth = $this->sourceImage->getWidth();
+        $sourceHeight = $this->sourceImage->getHeight();
+
+        $img = imagecreatetruecolor($sourceWidth, $sourceHeight);
         imagealphablending($img, true);
         $transparent = imagecolorallocatealpha($img, 0, 0, 0, 127);
         imagefill($img, 0, 0, $transparent);
 
-        imagecopy(
-            $img,
-            $this->sourceImage->getImageResource(),
-            0,
-            0,
-            0,
-            0,
-            $this->sourceImage->getWidth(),
-            $this->sourceImage->getHeight()
-        );
+        imagecopy($img, $this->sourceImage->getImageResource(), 0, 0, 0, 0, $sourceWidth, $sourceHeight);
 
         imagecopyresampled(
             $img,
@@ -132,8 +69,8 @@ class ImageMerge
             0,
             $this->postMergeImageWidth,
             $this->postMergeImageHeight,
-            $this->mergeImageWidth,
-            $this->mergeImageHeight
+            $this->mergeImage->getWidth(),
+            $this->mergeImage->getHeight()
         );
 
         $this->sourceImage->setImageResource($img);
@@ -142,11 +79,9 @@ class ImageMerge
     }
 
     /**
-     * Creates a PNG Image.
-     *
-     * @return string
+     * Creates a PNG image.
      */
-    protected function createImage()
+    protected function createImage(): string
     {
         $image = $this->sourceImage->getImageResource();
 
@@ -160,50 +95,36 @@ class ImageMerge
     }
 
     /**
-     * Sets the objects properties.
+     * Validates the percentage and calculates the size and position of the merge image.
      *
-     * @param $percentage float The percentage that the merge image should take up.
-     *
-     * @return void
+     * @throws InvalidArgumentException
      */
-    protected function setProperties($percentage)
+    protected function setProperties(float $percentage): void
     {
-        if ($percentage > 1) {
-            throw new InvalidArgumentException('$percentage must be less than 1');
+        if ($percentage <= 0 || $percentage > 1) {
+            throw new InvalidArgumentException("\$percentage must be greater than 0 and less than or equal to 1. {$percentage} is not valid.");
         }
-
-        $this->sourceImageHeight = $this->sourceImage->getHeight();
-        $this->sourceImageWidth = $this->sourceImage->getWidth();
-
-        $this->mergeImageHeight = $this->mergeImage->getHeight();
-        $this->mergeImageWidth = $this->mergeImage->getWidth();
 
         $this->calculateOverlap($percentage);
         $this->calculateCenter();
     }
 
     /**
-     * Calculates the center of the source Image using the Merge image.
-     *
-     * @return void
+     * Calculates the position that centers the merge image on the source image.
      */
-    protected function calculateCenter()
+    protected function calculateCenter(): void
     {
-        $this->centerX = intval(($this->sourceImageWidth / 2) - ($this->postMergeImageWidth / 2));
-        $this->centerY = intval(($this->sourceImageHeight / 2) - ($this->postMergeImageHeight / 2));
+        $this->centerX = intval(($this->sourceImage->getWidth() / 2) - ($this->postMergeImageWidth / 2));
+        $this->centerY = intval(($this->sourceImage->getHeight() / 2) - ($this->postMergeImageHeight / 2));
     }
 
     /**
-     * Calculates the width of the merge image being placed on the source image.
-     *
-     * @param float $percentage
-     *
-     * @return void
+     * Calculates the size of the merge image, keeping its aspect ratio.
      */
-    protected function calculateOverlap($percentage)
+    protected function calculateOverlap(float $percentage): void
     {
-        $this->mergeRatio = round($this->mergeImageWidth / $this->mergeImageHeight, 2);
-        $this->postMergeImageWidth = intval($this->sourceImageWidth * $percentage);
-        $this->postMergeImageHeight = intval($this->postMergeImageWidth / $this->mergeRatio);
+        $mergeRatio = round($this->mergeImage->getWidth() / $this->mergeImage->getHeight(), 2);
+        $this->postMergeImageWidth = intval($this->sourceImage->getWidth() * $percentage);
+        $this->postMergeImageHeight = intval($this->postMergeImageWidth / $mergeRatio);
     }
 }

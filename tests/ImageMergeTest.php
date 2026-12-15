@@ -115,4 +115,10 @@ class ImageMergeTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->testImage->merge(1.1);
     }
+
+    public function test_it_throws_an_exception_when_percentage_is_0_or_less()
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->testImage->merge(0);
+    }
 }

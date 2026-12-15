@@ -63,6 +63,42 @@ class GeneratorTest extends TestCase
         $this->assertEquals(ErrorCorrectionLevel::Q(), $generator->getErrorCorrection());
     }
 
+    public function test_an_exception_is_thrown_for_an_invalid_error_correction()
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('$errorCorrection must be L, M, Q, or H');
+
+        (new Generator)->errorCorrection('X');
+    }
+
+    public function test_error_correction_is_case_insensitive()
+    {
+        $this->assertEquals(ErrorCorrectionLevel::Q(), (new Generator)->errorCorrection('q')->getErrorCorrection());
+    }
+
+    public function test_an_exception_is_thrown_for_an_invalid_gradient_type()
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('$type must be vertical');
+
+        (new Generator)->gradient(0, 0, 0, 255, 255, 255, 'spiral');
+    }
+
+    public function test_an_exception_is_thrown_when_the_merge_file_cannot_be_read()
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unable to read the image to merge');
+
+        (new Generator)->merge(__DIR__.'/Images/does-not-exist.png', .2, true);
+    }
+
+    public function test_merge_reads_the_file_and_uses_h_error_correction()
+    {
+        $generator = (new Generator)->merge(__DIR__.'/Images/200x300.png', .3, true);
+
+        $this->assertEquals(ErrorCorrectionLevel::H(), $generator->getErrorCorrection());
+    }
+
     public function test_format_sets_the_image_format()
     {
         // Disabled until GitHub actions config can be updated to pull in imagick
