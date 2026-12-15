@@ -1,0 +1,5 @@
+# Use LF line endings in the repository and in every working copy (also on Windows),
+# so Pint and the CI see the same files.
+* text=auto eol=lf
+
+*.png binary
