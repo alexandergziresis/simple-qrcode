@@ -3,6 +3,21 @@ Simple QrCode
 
 ##Change Log
 
+#### 5.0.0
+**Breaking changes**
+* The default margin is now 4 modules (the ISO/IEC 18004 quiet zone) instead of 0. With the same `size()`, the code is drawn smaller inside the image. Use `->margin(0)` to keep the previous output.
+* When an image is merged with `merge()` / `mergeString()` and no `errorCorrection()` is set, error correction level H (30%) is used instead of L (7%), so the area covered by the logo can still be recovered when scanning.
+* WiFi: `;`, `,`, `:`, `\` and `"` in the SSID and password are now escaped with `\`, and a boolean `hidden` value is written as `H:true` / `H:false` instead of `H:1`.
+* Email: spaces in the subject and body are encoded as `%20` (RFC 3986) instead of `+`.
+* SMS: the message is now URL-encoded.
+
+**Fixes**
+* Merged PNG images keep their alpha channel; transparent backgrounds no longer become opaque.
+* Fixed the PHP 8.4 deprecation for an implicitly nullable parameter in `Generator::generate()`.
+
+**Additions**
+* New public method `Generator::getErrorCorrection()`, which returns the error correction level that will be used.
+
 #### 2.0.0
 * Fixed a bug where the merge image was not reset correctly. (#93)
 * Added Laravel auto discovery support. (#82) - Thanks [mazedlx](https://github.com/mazedlx)
