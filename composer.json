@@ -12,16 +12,16 @@
         }
     ],
     "require": {
-        "php": ">=7.2|^8.0",
-      	"ext-gd": "*",
-        "bacon/bacon-qr-code": "^2.0|^3.0"
+        "php": "^8.2",
+        "ext-gd": "*",
+        "bacon/bacon-qr-code": "^3.0"
     },
     "replace": {
         "simplesoftwareio/simple-qrcode": "self.version"
     },
     "require-dev": {
-        "mockery/mockery": "~1",
-        "phpunit/phpunit": "~9"
+        "mockery/mockery": "^1.6",
+        "phpunit/phpunit": "^11.0"
     },
     "suggest": {
         "ext-imagick": "Allows the generation of PNG QrCodes.",

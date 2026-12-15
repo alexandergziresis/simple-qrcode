@@ -3,6 +3,11 @@ Simple QrCode
 
 ##Change Log
 
+#### 5.1.0
+* PHP 8.2 or newer is now required. Projects on older PHP versions stay on 5.0.0, since Composer will not install this release there.
+* `bacon/bacon-qr-code` ^3.0 is now required (v2 is no longer supported).
+* Development: PHPUnit 11, and the test suite now fails on deprecations.
+
 #### 5.0.0
 **Breaking changes**
 * The default margin is now 4 modules (the ISO/IEC 18004 quiet zone) instead of 0. With the same `size()`, the code is drawn smaller inside the image. Use `->margin(0)` to keep the previous output.
