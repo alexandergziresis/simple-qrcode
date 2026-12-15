@@ -3,6 +3,23 @@ Simple QrCode
 
 ##Change Log
 
+#### 5.2.0
+**Improvements**
+* `errorCorrection()` and `gradient()` now validate their value and throw an `InvalidArgumentException` with a clear message, instead of an internal BaconQrCode error.
+* `merge()` throws an `InvalidArgumentException` when the file cannot be read, and accepts paths relative to the Laravel base path with or without a leading `/`.
+* `Image` throws an `InvalidArgumentException` when the data is not a valid image, and uses `GdImage` instead of `resource`.
+* `ImageMerge::merge()` rejects a percentage of 0 or less.
+* Calling an unknown data type now throws a `BadMethodCallException` that names the method.
+* The service provider registers `Generator::class`, which is what the facade resolves, and keeps `qrcode` as an alias.
+* Typed properties and return types across the package.
+
+**Possible impact**
+* Code that extends `Generator`, `Image`, `ImageMerge` or the data types and redeclares their properties or protected methods may need matching types.
+* `ImageMerge` no longer has the protected properties `sourceImageHeight`, `sourceImageWidth`, `mergeImageHeight`, `mergeImageWidth` and `mergeRatio`.
+
+**Development**
+* PHPStan (level 6) and Laravel Pint, run in CI. New composer scripts: `analyse`, `lint` and `format`.
+
 #### 5.1.0
 * PHP 8.2 or newer is now required. Projects on older PHP versions stay on 5.0.0, since Composer will not install this release there.
 * `bacon/bacon-qr-code` ^3.0 is now required (v2 is no longer supported).
